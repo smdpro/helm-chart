@@ -1,0 +1,35 @@
+# Default values for app-v2.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+appName: 'react'
+replicaCount: 1
+
+image:
+  #repository: nginx
+  pullPolicy: IfNotPresent
+  #tag: ""
+  name: "nginx:alpine"
+  privateRegistry: false
+  pullSecrets: 'secret'
+
+nameOverride: ""
+fullnameOverride: ""
+
+configMap:
+  # - name: SERVER_URL
+  #   value: https://react-backend.pixelmilldigital.com
+  # - name: ADMIN_EMAIL
+  #   value: no-reply@innerva.com
+  
+service:
+  create: false
+  backendService: backend-service-name.namespace-name
+  type: ClusterIP
+  port: 80
+
+ingress:
+  host: react.pixelmilldigital.com
+  
+issuer:
+  email: samad@codeer.co.uk
+
