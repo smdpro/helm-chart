@@ -1,0 +1,53 @@
+{{- $dot := . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-deployment
+  labels:
+    app: {{ .Release.Name }}
+  annotations:
+    fluxcd.io/automated: "true"
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      # volumes:
+      # - name: doc-db-tls
+      #   secret:
+      #     secretName: doc-db-secret
+        
+      containers:
+      - name: {{ .Release.Name }}
+        image: {{ .Values.image.name }}
+        ports:
+        - name: http
+          containerPort: 80
+        volumeMounts:
+          - name: next-cache
+            mountPath: /app/.next/cache/images  
+        env:
+        {{- range $name, $value := .Values.externalSecret }}
+          - name: {{ .name }}
+            valueFrom:
+              secretKeyRef:
+                name: {{ $dot.Release.Name }}-secret
+                key: {{ .value }}
+        {{- end }}
+        {{- range $name, $value := .Values.configMap }}
+          - name: {{ .name }}
+            value: {{ .value | quote}}
+        {{- end }}  
+      {{- if .Values.image.privateRegistry }}
+      imagePullSecrets:
+      - name: {{ .Values.image.pullSecrets }}
+      {{- end }} 
+      volumes:
+        - name: next-cache
+          emptyDir: {}    
+        

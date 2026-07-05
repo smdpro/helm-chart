@@ -1,0 +1,49 @@
+# Default values for app-v2.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+appName: 'nodeJs'
+replicaCount: 1
+
+image:
+  #repository: nginx
+  pullPolicy: IfNotPresent
+  #tag: ""
+  name: "nginx:alpine"
+  privateRegistry: false
+  pullSecrets: 'secret'
+
+nameOverride: ""
+fullnameOverride: ""
+awsSecretName: "innerva-test"
+
+externalSecret:
+  # - name: "DB_URI"  --> app env
+  #   value: "DB_URI"  --> aws secret name
+ 
+
+
+serviceAccount:
+  create: false
+  annotations: 
+    eks.amazonaws.com/role-arn: arn:aws:iam::774675490066:role/innerva-test-service-role
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: "innerva-test-service-account"
+  type: ClusterIP
+  port: 80
+
+
+configMap:
+  # - name: APPNAME
+  #   value: innerva
+  # - name: ADMIN_EMAIL
+  #   value: no-reply@innerva.com
+ 
+
+ingress:
+  enable: true
+  host: nodejs.pixelmilldigital.com
+  
+issuer:
+  email: samad@codeer.co.uk
+
